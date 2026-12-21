@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán Đơn Hàng - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== PAGE HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            color: #dc2626;
+        }
+
+        /* ===================== PANEL CARDS ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===================== ORDER ITEMS ===================== */
+        .product-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #f1f5f9;
+            gap: 12px;
+        }
+
+        .product-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .dish-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #0f172a;
+            margin-bottom: 3px;
+        }
+
+        .dish-meta {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .qty-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12.5px;
+        }
+
+        .item-subtotal {
+            font-weight: 700;
+            font-size: 15px;
+            color: #2563eb;
+            white-space: nowrap;
+        }
+
+        .summary-box {
+            margin-top: 16px;
+            padding: 16px 18px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .summary-total {
+            font-size: 22px;
+            font-weight: 800;
+            color: #dc2626;
+        }
+
+        /* ===================== FORM & PAYMENT OPTIONS ===================== */
+        .form-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: #ffffff;
+        }
+
+        .payment-option:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .payment-option input[type="radio"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #15803d;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .payment-option i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .payment-option span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        /* ===================== ACTION BUTTONS ===================== */
+        .pay-btn {
+            background-color: #15803d;
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 15.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .pay-btn:hover {
+            background-color: #166534;
+            transform: translateY(-1px);
+        }
+
+        .back-cart-btn {
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 10px 18px;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .back-cart-btn:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <a href="/gio-hang" class="nav-link-btn">
+            <i class="fa-solid fa-cart-shopping text-danger"></i> Quay lại giỏ hàng
+        </a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container pb-5">
+
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-receipt"></i>
+            Xác Nhận &amp; Thanh Toán Đơn Hàng
+        </h1>
+        <span class="badge bg-white text-secondary border px-3 py-2 rounded-3">
+            <i class="fa-solid fa-shield-check text-success me-1"></i> Đặt món an toàn &amp; nhanh chóng
+        </span>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- BÊN TRÁI: SẢN PHẨM TRONG GIỎ -->
+        <div class="col-lg-7">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-bowl-food text-danger"></i>
+                        Chi tiết món đã chọn (<span th:text="${items.size()}">0</span> món)
+                    </h2>
+                    <a href="/gio-hang" class="text-decoration-none small fw-semibold text-primary">
+                        Chỉnh sửa giỏ &rarr;
+                    </a>
+                </div>
+
+                <div>
+                    <div th:each="i : ${items}" class="product-row">
+                        <div>
+                            <div class="dish-title" th:text="${i.monAn.tenMon}">Tên món ăn</div>
+                            <div class="dish-meta">
+                                Đơn giá:
+                                <span th:text="${#numbers.formatInteger(i.giaTaiThoiDiem, 0, 'POINT')} + ' đ'">0 đ</span>
+                                &nbsp;&bull;&nbsp;
+                                Số lượng: <span class="qty-pill" th:text="'x' + ${i.soLuong}">x1</span>
+                            </div>
+                        </div>
+
+                        <div class="item-subtotal"
+                             th:text="${#numbers.formatInteger(i.giaTaiThoiDiem * i.soLuong, 0, 'POINT')} + ' đ'">
+                            0 đ
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-box">
+                    <span class="summary-label">Tổng tiền thanh toán:</span>
+                    <span class="summary-total"
+                          th:text="${#numbers.formatInteger(cart.tongTien, 0, 'POINT')} + ' đ'">
+                        0 đ
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BÊN PHẢI: THÔNG TIN GIAO HÀNG & THANH TOÁN -->
+        <div class="col-lg-5">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <i class="fa-solid fa-location-dot text-primary"></i>
+                        Thông tin nhận hàng &amp; thanh toán
+                    </h2>
+                </div>
+
+                <form th:action="@{/gio-hang/xac-nhan}" method="post">
+
+                    <div class="mb-3">
+                        <label class="form-label">Địa chỉ nhận hàng <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="address"
+                               class="form-control"
+                               placeholder="Nhập số nhà, tên đường, phường/xã..."
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="phone"
+                               class="form-control"
+                               placeholder="Nhập số điện thoại nhận hàng..."
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú đơn hàng (không bắt buộc)</label>
+                        <textarea class="form-control"
+                                  name="note"
+                                  rows="2"
+                                  placeholder="Ví dụ: Ít cay, giao giờ trưa, để ở quầy lễ tân..."></textarea>
+                    </div>
+
+                    <div class="mb-4 mt-3">
+                        <label class="form-label d-block mb-2">Phương thức thanh toán</label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="COD" checked>
+                            <i class="fa-solid fa-money-bill-wave text-success"></i>
+                            <span>Thanh toán khi nhận hàng (COD)</span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="BANK">
+                            <i class="fa-solid fa-building-columns text-primary"></i>
+                            <span>Chuyển khoản ngân hàng</span>
+                        </label>
+
+                        <label class="payment-option">
+                            <input type="radio" name="payment" value="MOMO">
+                            <i class="fa-solid fa-wallet" style="color: #d946ef;"></i>
+                            <span>Ví điện tử (Momo / ZaloPay)</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="pay-btn">
+                        <i class="fa-solid fa-circle-check"></i> Xác nhận đặt hàng
+                    </button>
+
+                    <a href="/gio-hang" class="back-cart-btn">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại giỏ hàng
+                    </a>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

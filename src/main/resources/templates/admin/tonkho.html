@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tồn kho</title>
+
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #222;
+            margin: 0;
+        }
+        .page-title i {
+            font-size: 30px;
+            color: #d9534f;
+        }
+        .btn-ai {
+            background: linear-gradient(135deg, #6f42c1, #4e2a8e);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 10px 20px;
+            border: none;
+            box-shadow: 0 4px 14px rgba(111, 66, 193, 0.3);
+            transition: 0.25s;
+        }
+        .btn-ai:hover {
+            transform: translateY(-2px);
+            opacity: 0.95;
+            color: white;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .kpi-filter-card {
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+        }
+        .kpi-filter-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.1);
+        }
+        .kpi-filter-card.active-all {
+            border-color: #0d6efd;
+            background-color: #f8fbff;
+        }
+        .kpi-filter-card.active-urgent {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+        }
+        .kpi-filter-card.active-low {
+            border-color: #ffc107;
+            background-color: #fffdf5;
+        }
+        .kpi-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .card-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+        .nav-pills .nav-link {
+            font-weight: 600;
+            color: #444;
+            border-radius: 10px;
+            padding: 10px 18px;
+        }
+        .nav-pills .nav-link.active {
+            background: #b80000;
+            color: white;
+        }
+        thead {
+            background: #1f1f1f;
+            color: white;
+        }
+        thead th {
+            padding: 13px !important;
+            border: none !important;
+        }
+        tbody td {
+            padding: 13px !important;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/sidebar :: admin-sidebar('tonkho')}"></div>
+
+<div class="main">
+
+    <div th:if="${msgSuccess}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i>
+        <span th:text="${msgSuccess}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${msgError}" class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        <span th:text="${msgError}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">
+            <i class="fa-solid fa-warehouse"></i>
+            <span>Quản Lý Tồn Kho</span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-success fw-semibold px-3 rounded-3" data-bs-toggle="modal" data-bs-target="#modalThemNL">
+                <i class="fa-solid fa-plus me-1"></i> Thêm nguyên liệu
+            </button>
+
+            <form th:action="@{/admin/tonkho/predict}" method="post">
+                <button type="submit" class="btn btn-ai">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Chạy Dự Đoán Random Forest
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- KPI Cards (Click để lọc bảng tồn kho AI) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="kpi-card kpi-filter-card active-all" data-filter="ALL" onclick="toggleStockFilter('ALL')" title="Bấm để xem tất cả">
+                <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold">Tổng mặt hàng nguyên liệu</div>
+                    <div class="fs-4 fw-bold" th:text="${dsNguyenLieu.size()} + ' loại'">0 loại</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="kpi-card kpi-filter-card" data-filter="CAN_NHAP_GAP" onclick="toggleStockFilter('CAN_NHAP_GAP')" title="Bấm để lọc nguyên liệu cần nhập gấp">
+                <div class="kpi-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold">Cảnh báo cần nhập gấp</div>
+                    <div class="fs-4 fw-bold text-danger" th:text="${soCanNhapGap} + ' nguyên liệu'">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="kpi-card kpi-filter-card" data-filter="SAP_HET" onclick="toggleStockFilter('SAP_HET')" title="Bấm để lọc nguyên liệu sắp chạm mức tồn tối thiểu">
+                <div class="kpi-icon bg-warning bg-opacity-10 text-warning">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <div class="text-muted small fw-semibold">Sắp chạm mức tồn tối thiểu</div>
+                    <div class="fs-4 fw-bold text-warning" th:text="${soSapHet} + ' nguyên liệu'">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-pills mb-3 gap-2" id="khoTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="tab-btn-tonkho" data-bs-toggle="pill" data-bs-target="#tab-tonkho" type="button">
+                <i class="fa-solid fa-robot me-1"></i> Tồn Kho & Đề Xuất Nhập AI
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-nhapxuat" type="button">
+                <i class="fa-solid fa-right-left me-1"></i> Nhập / Xuất Kho
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-dinhluong" type="button">
+                <i class="fa-solid fa-utensils me-1"></i> Định Lượng Món Ăn
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-lichsu" type="button">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> Lịch Sử Nhập / Xuất
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- TAB 1: TỒN KHO & AI -->
+        <div class="tab-pane fade show active" id="tab-tonkho">
+            <div class="card-panel">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fa-solid fa-chart-column text-danger me-2"></i>
+                        Bảng phân tích tồn kho & Dự báo nhu cầu ngày mai (Random Forest)
+                    </h5>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span id="stockFilterBadge" class="badge d-none"></span>
+                        <button type="button" id="btnClearStockFilter" class="btn btn-sm btn-outline-secondary d-none" onclick="toggleStockFilter('ALL')">
+                            Bỏ lọc
+                        </button>
+                        <span class="badge bg-light text-dark border">
+                            Mô hình: Smile RandomForest (100 trees)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover text-center align-middle" id="stockTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tên nguyên liệu</th>
+                                <th>Tồn hiện tại</th>
+                                <th>Tồn tối thiểu</th>
+                                <th>AI Dự đoán ngày mai</th>
+                                <th>Đề xuất cần nhập</th>
+                                <th>Độ tin cậy</th>
+                                <th>Trạng thái AI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="nl, st : ${dsNguyenLieu}"
+                                th:with="dd=${mapDuDoan[nl.id]}"
+                                th:attr="data-status=${dd != null ? dd.trangThaiCanhBao : 'NONE'}">
+                                <td class="fw-bold text-muted" th:text="${st.index + 1}"></td>
+                                <td class="fw-bold text-start" th:text="${nl.tenNguyenLieu}"></td>
+
+                                <td>
+                                    <span class="fw-bold fs-6" th:text="${nl.soLuongTon} + ' ' + ${nl.donViTinh}"></span>
+                                </td>
+
+                                <td class="text-muted" th:text="${nl.mucTonToiThieu} + ' ' + ${nl.donViTinh}"></td>
+
+                                <td class="fw-bold text-primary">
+                                    <span th:if="${dd != null}" th:text="${dd.nhuCauDuDoan} + ' ' + ${nl.donViTinh}"></span>
+                                    <span th:if="${dd == null}">-</span>
+                                </td>
+
+                                <td>
+                                    <span th:if="${dd != null and dd.deXuatNhap > 0}"
+                                          class="fw-bold text-danger"
+                                          th:text="'+' + ${dd.deXuatNhap} + ' ' + ${nl.donViTinh}"></span>
+                                    <span th:if="${dd == null or dd.deXuatNhap == 0}" class="text-success fw-semibold">
+                                        Đủ dùng
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span th:if="${dd != null}"
+                                          class="badge bg-info text-dark"
+                                          th:text="${#numbers.formatInteger(dd.doTinCay * 100, 0)} + '%'"></span>
+                                </td>
+
+                                <td>
+                                    <th:block th:if="${dd != null}">
+                                        <span th:if="${dd.trangThaiCanhBao == 'CAN_NHAP_GAP'}" class="badge bg-danger px-3 py-2">
+                                            <i class="fa-solid fa-circle-exclamation me-1"></i> Cần nhập gấp
+                                        </span>
+                                        <span th:if="${dd.trangThaiCanhBao == 'SAP_HET'}" class="badge bg-warning text-dark px-3 py-2">
+                                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Sắp hết
+                                        </span>
+                                        <span th:if="${dd.trangThaiCanhBao == 'AN_TOAN'}" class="badge bg-success px-3 py-2">
+                                            <i class="fa-solid fa-circle-check me-1"></i> An toàn
+                                        </span>
+                                    </th:block>
+                                </td>
+                            </tr>
+                            <tr id="stockEmptyFilterRow" class="d-none">
+                                <td colspan="8" class="text-muted py-4">Không có nguyên liệu nào thuộc nhóm cảnh báo này.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: NHẬP / XUẤT KHO -->
+        <div class="tab-pane fade" id="tab-nhapxuat">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card-panel">
+                        <h5 class="fw-bold text-success mb-3">
+                            <i class="fa-solid fa-arrow-down-to-bracket me-2"></i> Phiếu Nhập Kho Nguyên Liệu
+                        </h5>
+                        <form th:action="@{/admin/tonkho/nhap}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Chọn nguyên liệu</label>
+                                <select class="form-select" name="nguyenLieuId" required>
+                                    <option th:each="nl : ${dsNguyenLieu}"
+                                            th:value="${nl.id}"
+                                            th:text="${nl.tenNguyenLieu} + ' (Tồn: ' + ${nl.soLuongTon} + ' ' + ${nl.donViTinh} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Số lượng nhập</label>
+                                    <input type="number" step="0.1" min="0.1" class="form-control" name="soLuongNhap" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Đơn giá nhập (VNĐ)</label>
+                                    <input type="number" step="1000" min="0" class="form-control" name="donGiaNhap" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nhà cung cấp</label>
+                                <input type="text" class="form-control" name="nhaCungCap" placeholder="VD: Chợ đầu mối Bình Điền">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Ghi chú</label>
+                                <input type="text" class="form-control" name="ghiChu">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 fw-bold py-2">
+                                <i class="fa-solid fa-plus-circle me-1"></i> Xác Nhận Nhập Kho
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card-panel">
+                        <h5 class="fw-bold text-danger mb-3">
+                            <i class="fa-solid fa-arrow-up-from-bracket me-2"></i> Phiếu Xuất Kho / Xuất Hủy
+                        </h5>
+                        <form th:action="@{/admin/tonkho/xuat}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Chọn nguyên liệu</label>
+                                <select class="form-select" name="nguyenLieuId" required>
+                                    <option th:each="nl : ${dsNguyenLieu}"
+                                            th:value="${nl.id}"
+                                            th:text="${nl.tenNguyenLieu} + ' (Tồn: ' + ${nl.soLuongTon} + ' ' + ${nl.donViTinh} + ')'"></option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Số lượng xuất</label>
+                                <input type="number" step="0.1" min="0.1" class="form-control" name="soLuongXuat" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Lý do xuất</label>
+                                <select class="form-select" name="loaiXuat">
+                                    <option value="BAN_HANG">Xuất chế biến bán hàng trong ngày</option>
+                                    <option value="XUAT_HUY">Xuất hủy (Hư hỏng / Hết hạn)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 fw-bold py-2">
+                                <i class="fa-solid fa-minus-circle me-1"></i> Xác Nhận Xuất Kho
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ĐỊNH LƯỢNG MÓN ĂN -->
+        <div class="tab-pane fade" id="tab-dinhluong">
+            <div class="card-panel">
+                <h5 class="fw-bold mb-3">Thiết lập công thức định lượng (Tự động trừ kho khi thanh toán hóa đơn)</h5>
+                <form th:action="@{/admin/tonkho/dinhluong/add}" method="post" class="row g-3 align-items-end mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Món ăn</label>
+                        <select class="form-select" name="monAnId" required>
+                            <option th:each="m : ${dsMonAn}" th:value="${m.id}" th:text="${m.tenMon}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Nguyên liệu sử dụng</label>
+                        <select class="form-select" name="nguyenLieuId" required>
+                            <option th:each="nl : ${dsNguyenLieu}"
+                                    th:value="${nl.id}"
+                                    th:text="${nl.tenNguyenLieu} + ' (' + ${nl.donViTinh} + ')'"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Định lượng / 1 phần</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" name="soLuongCan" placeholder="VD: 0.25" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                            <i class="fa-solid fa-plus me-1"></i> Thêm
+                        </button>
+                    </div>
+                </form>
+
+                <table class="table table-bordered text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>Món ăn</th>
+                            <th>Nguyên liệu</th>
+                            <th>Lượng tiêu hao / 1 phần</th>
+                            <th style="width: 120px;">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="dl : ${dsDinhLuong}"
+                            th:with="nl=${mapNguyenLieu[dl.nguyenLieuId]}">
+                            <td class="fw-semibold" th:text="${mapMonAn[dl.monAnId]}"></td>
+                            <td th:text="${nl != null ? nl.tenNguyenLieu : ''}"></td>
+                            <td class="fw-bold text-primary"
+                                th:text="${dl.soLuongCan} + ' ' + ${nl != null ? nl.donViTinh : ''}"></td>
+                            <td>
+                                <a th:href="@{'/admin/tonkho/dinhluong/delete/' + ${dl.id}}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Xóa định lượng này?')">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 4: LỊCH SỬ -->
+        <div class="tab-pane fade" id="tab-lichsu">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card-panel">
+                        <h6 class="fw-bold text-success mb-3">Lịch sử nhập kho gần đây</h6>
+                        <table class="table table-sm table-bordered text-center align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Nguyên liệu</th>
+                                    <th>SL Nhập</th>
+                                    <th>Đơn giá</th>
+                                    <th>Ngày nhập</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="nhap : ${dsNhapKho}"
+                                    th:with="nl=${mapNguyenLieu[nhap.nguyenLieuId]}">
+                                    <td th:text="${nl != null ? nl.tenNguyenLieu : ''}"></td>
+                                    <td class="text-success fw-bold" th:text="'+' + ${nhap.soLuongNhap}"></td>
+                                    <td th:text="${#numbers.formatInteger(nhap.donGiaNhap, 0, 'POINT')} + ' đ'"></td>
+                                    <td th:text="${#temporals.format(nhap.ngayNhap, 'dd/MM/yyyy HH:mm')}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card-panel">
+                        <h6 class="fw-bold text-danger mb-3">Lịch sử xuất kho (Dữ liệu train AI)</h6>
+                        <div style="max-height: 450px; overflow-y: auto;">
+                            <table class="table table-sm table-bordered text-center align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Nguyên liệu</th>
+                                        <th>SL Xuất</th>
+                                        <th>Loại xuất</th>
+                                        <th>Ngày xuất</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="xuat : ${dsXuatKho}"
+                                        th:with="nl=${mapNguyenLieu[xuat.nguyenLieuId]}">
+                                        <td th:text="${nl != null ? nl.tenNguyenLieu : ''}"></td>
+                                        <td class="text-danger fw-bold" th:text="'-' + ${xuat.soLuongXuat}"></td>
+                                        <td>
+                                            <span class="badge bg-secondary" th:text="${xuat.loaiXuat}"></span>
+                                        </td>
+                                        <td th:text="${xuat.ngayXuat}"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL THÊM NGUYÊN LIỆU MỚI -->
+<div class="modal fade" id="modalThemNL" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/admin/tonkho/nguyenlieu/add}" method="post" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Thêm nguyên liệu mới vào kho</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tên nguyên liệu</label>
+                    <input type="text" class="form-control" name="tenNguyenLieu" required>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Đơn vị tính</label>
+                        <input type="text" class="form-control" name="donViTinh" placeholder="kg, lít, hộp..." required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tồn ban đầu</label>
+                        <input type="number" step="0.1" class="form-control" name="soLuongTon" value="0" required>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Mức tồn tối thiểu</label>
+                        <input type="number" step="0.1" class="form-control" name="mucTonToiThieu" value="5" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Đơn giá nhập (VNĐ)</label>
+                        <input type="number" step="1000" class="form-control" name="donGiaNhap" value="0" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-success fw-bold">Lưu nguyên liệu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let activeStockFilter = 'ALL';
+
+    function switchToStockTab() {
+        const btn = document.getElementById('tab-btn-tonkho');
+        if (btn && !btn.classList.contains('active')) {
+            bootstrap.Tab.getOrCreateInstance(btn).show();
+        }
+    }
+
+    function applyStockFilter() {
+        const rows = document.querySelectorAll('#stockTable tbody tr[data-status]');
+        const emptyRow = document.getElementById('stockEmptyFilterRow');
+        let visible = 0;
+
+        rows.forEach(row => {
+            const status = row.getAttribute('data-status');
+            const match = activeStockFilter === 'ALL' || status === activeStockFilter;
+            row.style.display = match ? '' : 'none';
+            if (match) visible++;
+        });
+
+        if (emptyRow) {
+            emptyRow.classList.toggle('d-none', visible > 0);
+        }
+
+        document.querySelectorAll('.kpi-filter-card').forEach(card => {
+            const f = card.getAttribute('data-filter');
+            card.classList.remove('active-all', 'active-urgent', 'active-low');
+            if (f === activeStockFilter) {
+                if (f === 'ALL') card.classList.add('active-all');
+                if (f === 'CAN_NHAP_GAP') card.classList.add('active-urgent');
+                if (f === 'SAP_HET') card.classList.add('active-low');
+            }
+        });
+
+        const badge = document.getElementById('stockFilterBadge');
+        const clearBtn = document.getElementById('btnClearStockFilter');
+
+        if (activeStockFilter === 'ALL') {
+            badge.className = 'badge d-none';
+            clearBtn.classList.add('d-none');
+        } else if (activeStockFilter === 'CAN_NHAP_GAP') {
+            badge.textContent = `Đang lọc: Cần nhập gấp (${visible})`;
+            badge.className = 'badge bg-danger px-3 py-2';
+            clearBtn.classList.remove('d-none');
+        } else {
+            badge.textContent = `Đang lọc: Sắp hết (${visible})`;
+            badge.className = 'badge bg-warning text-dark px-3 py-2';
+            clearBtn.classList.remove('d-none');
+        }
+    }
+
+    function toggleStockFilter(filterKey) {
+        if (filterKey !== 'ALL' && activeStockFilter === filterKey) {
+            activeStockFilter = 'ALL';
+        } else {
+            activeStockFilter = filterKey;
+        }
+        switchToStockTab();
+        applyStockFilter();
+    }
+</script>
+</body>
+</html>

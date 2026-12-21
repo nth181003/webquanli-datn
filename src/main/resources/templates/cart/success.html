@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Hàng Thành Công - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== SUCCESS CARD ===================== */
+        .center-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .success-card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 38px 34px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        .success-icon-wrap {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background-color: #ecfdf5;
+            border: 2px solid #a7f3d0;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.14);
+        }
+
+        .success-title {
+            font-size: 23px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 10px 0;
+        }
+
+        .success-desc {
+            font-size: 14.5px;
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .summary-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .summary-amount {
+            font-size: 21px;
+            font-weight: 800;
+            color: #15803d;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-action {
+            flex: 1;
+            min-width: 180px;
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary-action:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-action {
+            flex: 1;
+            min-width: 180px;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary-action:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <a href="/lich-su-don" class="nav-link-btn">
+            <i class="fa-solid fa-clock-rotate-left text-primary"></i> Lịch sử đơn hàng
+        </a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="center-wrapper">
+    <div class="success-card">
+        <div class="success-icon-wrap">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <h2 class="success-title">Đặt hàng thành công!</h2>
+
+        <p class="success-desc">
+            Cảm ơn bạn đã tin tưởng và đặt món tại <strong class="text-dark">Quán Chay Cookpad</strong>.<br>
+            Đơn hàng của bạn đã được ghi nhận và sẽ được xác nhận giao hàng trong thời gian sớm nhất.
+        </p>
+
+        <div class="summary-box">
+            <span class="summary-label">Tổng thanh toán đơn hàng:</span>
+            <span class="summary-amount"
+                  th:text="${cart != null ? #numbers.formatInteger(cart.tongTien, 0, 'POINT') + ' đ' : '0 đ'}">
+                0 đ
+            </span>
+        </div>
+
+        <div class="action-group">
+            <a href="/lich-su-don" class="btn-secondary-action">
+                <i class="fa-solid fa-receipt"></i> Xem đơn đã đặt
+            </a>
+            <a href="/" class="btn-primary-action">
+                <i class="fa-solid fa-utensils"></i> Tiếp tục đặt món
+            </a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

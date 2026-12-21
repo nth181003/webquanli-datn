@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+            padding: 34px 34px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            font-size: 32px;
+            font-weight: 800;
+            color: #b80000;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .auth-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+
+        .auth-subtitle {
+            font-size: 13.5px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .error-alert {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .input-group-text {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px 0 0 10px;
+            color: #64748b;
+            width: 42px;
+            justify-content: center;
+        }
+
+        .form-control {
+            border: 1px solid #cbd5e1;
+            border-radius: 0 10px 10px 0;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+            z-index: 2;
+        }
+
+        .password-input {
+            border-right: none;
+            border-radius: 0;
+        }
+
+        .toggle-pwd-btn {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            color: #64748b;
+            padding: 0 12px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .toggle-pwd-btn:hover {
+            color: #0f172a;
+        }
+
+        .auth-btn {
+            width: 100%;
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .auth-btn:hover {
+            background-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .auth-footer a {
+            color: #dc2626;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #64748b !important;
+            font-weight: 500 !important;
+        }
+
+        .back-home:hover {
+            color: #0f172a !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-card">
+    <div class="brand-header">
+        <a th:href="@{/}" class="brand-logo">cookpad</a>
+        <h2 class="auth-title">Đăng ký tài khoản mới</h2>
+        <p class="auth-subtitle">Tạo tài khoản khách hàng để đặt bàn &amp; đặt món</p>
+    </div>
+
+    <!-- Hiển thị thông báo lỗi -->
+    <div class="error-alert" th:if="${error != null and error != ''}">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span th:text="${error}">Lỗi đăng ký tài khoản</span>
+    </div>
+
+    <!-- RẤT QUAN TRỌNG: th:object -->
+    <form th:action="@{/dang-ky}" th:object="${user}" method="post">
+
+        <!-- Username -->
+        <div class="mb-3">
+            <label class="form-label">Tên đăng nhập <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fa-solid fa-user"></i>
+                </span>
+                <input type="text"
+                       th:field="*{username}"
+                       class="form-control"
+                       placeholder="Nhập tên đăng nhập..."
+                       required
+                       autofocus>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label class="form-label">Địa chỉ Email</label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fa-solid fa-envelope"></i>
+                </span>
+                <input type="email"
+                       th:field="*{email}"
+                       class="form-control"
+                       placeholder="example@email.com">
+            </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label class="form-label">Mật khẩu <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fa-solid fa-lock"></i>
+                </span>
+                <input type="password"
+                       id="pwdInput"
+                       th:field="*{password}"
+                       class="form-control password-input"
+                       placeholder="Nhập mật khẩu..."
+                       required>
+                <button type="button" class="toggle-pwd-btn" onclick="toggleField('pwdInput', 'eyeIcon1')" title="Hiện/ẩn mật khẩu">
+                    <i class="fa-regular fa-eye" id="eyeIcon1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Confirm Password (không lưu vào DB) -->
+        <div class="mb-3">
+            <label class="form-label">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </span>
+                <input type="password"
+                       id="confirmPwdInput"
+                       name="xacNhan"
+                       class="form-control password-input"
+                       placeholder="Nhập lại mật khẩu..."
+                       required>
+                <button type="button" class="toggle-pwd-btn" onclick="toggleField('confirmPwdInput', 'eyeIcon2')" title="Hiện/ẩn mật khẩu">
+                    <i class="fa-regular fa-eye" id="eyeIcon2"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="auth-btn">
+            <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
+        </button>
+    </form>
+
+    <div class="auth-footer">
+        <div>
+            Đã có tài khoản?
+            <a th:href="@{/dang-nhap}">Đăng nhập ngay</a>
+        </div>
+        <a th:href="@{/}" class="back-home">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ
+        </a>
+    </div>
+</div>
+
+<script>
+    function toggleField(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+
+</body>
+</html>

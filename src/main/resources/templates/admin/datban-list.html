@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đặt Bàn - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .btn-add-booking {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-booking:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-amber { background: #fffbeb; color: #d97706; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ===================== PANEL & TABLE ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            width: 240px;
+        }
+
+        .search-box input {
+            padding-left: 34px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            font-size: 13.5px;
+            height: 36px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 13px 12px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .guest-pill {
+            background: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .table-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* STATUS BADGES */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        .status-confirmed {
+            background-color: #15803d;
+            color: #ffffff;
+        }
+
+        .status-done {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .status-cancelled {
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        /* ACTION BUTTONS */
+        .btn-action-confirm {
+            background-color: #ecfdf5;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-confirm:hover {
+            background-color: #15803d;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+
+        .btn-action-done {
+            background-color: #f0f9ff;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-done:hover {
+            background-color: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+
+        .btn-action-edit {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-edit:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .btn-action-delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-delete:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'datban' để tô đỏ mục Đặt bàn -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('datban')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-chair"></i>
+            Quản Lý Đặt Bàn Trực Tuyến
+        </h1>
+
+        <a href="/admin/datban/add" class="btn-add-booking">
+            <i class="fa-solid fa-plus"></i> Thêm đặt bàn
+        </a>
+    </div>
+
+    <!-- 3 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng phiếu đặt bàn</span>
+                    <span class="stat-value" th:text="${#lists.size(list)} + ' phiếu'">0 phiếu</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-amber">
+                    <i class="fa-solid fa-clock"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Đang chờ xác nhận</span>
+                    <span class="stat-value text-warning"
+                          th:text="${#lists.size(list.?[trangThai == 'CHO_XAC_NHAN'])} + ' phiếu'">0 phiếu</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Đã xác nhận giữ bàn</span>
+                    <span class="stat-value text-success"
+                          th:text="${#lists.size(list.?[trangThai == 'DA_XAC_NHAN'])} + ' phiếu'">0 phiếu</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH ĐẶT BÀN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-list-check text-danger"></i>
+                Danh sách yêu cầu đặt bàn
+            </h2>
+
+            <div class="filter-group">
+                <select id="statusFilter" class="form-select form-select-sm" style="width: 175px; height: 36px; border-radius: 9px;">
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="Chờ xác nhận">Chờ xác nhận</option>
+                    <option value="Đã xác nhận">Đã xác nhận</option>
+                    <option value="Đã trả bàn">Đã trả bàn</option>
+                    <option value="Đã hủy">Đã hủy</option>
+                </select>
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchBooking" class="form-control" placeholder="Tìm bàn, tên, SĐT, ngày...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table" id="bookingTable">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Mã ĐB</th>
+                        <th style="width: 85px;">User ID</th>
+                        <th style="width: 95px;">Số bàn</th>
+                        <th style="width: 105px;">Số người</th>
+                        <th style="width: 120px;">Ngày đặt</th>
+                        <th style="width: 95px;">Giờ đặt</th>
+                        <th class="text-start">Thông tin &amp; Ghi chú</th>
+                        <th style="width: 150px;">Trạng thái</th>
+                        <th style="width: 280px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="d, iterStat : ${list}">
+                        <td class="fw-bold text-muted" th:text="'#' + ${iterStat.count}">#1</td>
+
+                        <td class="fw-semibold" th:text="${d.userId}">1</td>
+
+                        <td>
+                            <span class="table-pill" th:if="${d.soBan != null}">
+                                <i class="fa-solid fa-chair"></i>
+                                <span th:text="'Bàn ' + ${d.soBan}">Bàn 1</span>
+                            </span>
+                            <span class="text-muted" th:if="${d.soBan == null}">—</span>
+                        </td>
+
+                        <td>
+                            <span class="guest-pill">
+                                <i class="fa-solid fa-user-group text-primary"></i>
+                                <span th:text="${d.soNguoi} + ' khách'">4 khách</span>
+                            </span>
+                        </td>
+
+                        <td class="fw-semibold" th:text="${d.ngayDat}">2026-11-23</td>
+
+                        <td class="text-primary fw-bold" th:text="${d.gioDat}">19:00</td>
+
+                        <td class="text-start text-muted"
+                            th:text="${d.ghiChu != null and d.ghiChu != '' ? d.ghiChu : '—'}">—</td>
+
+                        <!-- Hiển thị trạng thái tiếng Việt -->
+                        <td class="status-cell">
+                            <span class="status-badge status-pending" th:if="${d.trangThai == 'CHO_XAC_NHAN'}">
+                                <i class="fa-solid fa-hourglass-half"></i> Chờ xác nhận
+                            </span>
+                            <span class="status-badge status-confirmed" th:if="${d.trangThai == 'DA_XAC_NHAN'}">
+                                <i class="fa-solid fa-circle-check"></i> Đã xác nhận
+                            </span>
+                            <span class="status-badge status-done" th:if="${d.trangThai == 'HOAN_THANH'}">
+                                <i class="fa-solid fa-flag-checkered"></i> Đã trả bàn
+                            </span>
+                            <span class="status-badge status-cancelled"
+                                  th:if="${d.trangThai != 'CHO_XAC_NHAN' and d.trangThai != 'DA_XAC_NHAN' and d.trangThai != 'HOAN_THANH'}">
+                                <i class="fa-solid fa-ban"></i> Đã hủy
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <!-- Nút xác nhận -->
+                                <a th:if="${d.trangThai == 'CHO_XAC_NHAN'}"
+                                   th:href="@{'/admin/datban/confirm/' + ${d.id}}"
+                                   class="btn-action-confirm">
+                                    <i class="fa-solid fa-check"></i> Duyệt
+                                </a>
+
+                                <!-- Nút trả bàn sớm -->
+                                <a th:if="${d.trangThai == 'DA_XAC_NHAN'}"
+                                   th:href="@{'/admin/datban/hoanthanh/' + ${d.id}}"
+                                   onclick="return confirm('Xác nhận khách đã dùng xong và trả bàn?')"
+                                   class="btn-action-done">
+                                    <i class="fa-solid fa-check-double"></i> Trả bàn
+                                </a>
+
+                                <a th:href="@{'/admin/datban/edit/' + ${d.id}}"
+                                   class="btn-action-edit">
+                                    <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                </a>
+
+                                <a th:href="@{'/admin/datban/delete/' + ${d.id}}"
+                                   onclick="return confirm('Bạn có chắc chắn muốn xóa đơn đặt bàn này?')"
+                                   class="btn-action-delete">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            Chưa có yêu cầu đặt bàn nào trong hệ thống.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function filterBookings() {
+        const keyword = document.getElementById('searchBooking').value.toLowerCase().trim();
+        const statusVal = document.getElementById('statusFilter').value;
+        const rows = document.querySelectorAll('#bookingTable tbody tr');
+
+        rows.forEach(row => {
+            if (row.cells.length > 1) {
+                const rowText = row.textContent.toLowerCase();
+                const statusText = row.querySelector('.status-cell').textContent.trim();
+                const matchKeyword = rowText.includes(keyword);
+                const matchStatus = (statusVal === 'ALL') || statusText.includes(statusVal);
+                row.style.display = (matchKeyword && matchStatus) ? '' : 'none';
+            }
+        });
+    }
+
+    document.getElementById('searchBooking').addEventListener('keyup', filterBookings);
+    document.getElementById('statusFilter').addEventListener('change', filterBookings);
+</script>
+
+</body>
+</html>

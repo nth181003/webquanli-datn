@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng Của Bạn - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .btn-add-more {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-more:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* ===================== PAGE HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            color: #dc2626;
+        }
+
+        /* ===================== CART PANEL ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .custom-table tbody td {
+            padding: 15px 16px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .cart-img {
+            width: 76px;
+            height: 76px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .dish-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: #0f172a;
+            margin: 0 0 4px 0;
+        }
+
+        .dish-tag {
+            font-size: 12px;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* QUANTITY CONTROL */
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 2px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .qty-btn:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .qty-val {
+            min-width: 36px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .btn-remove {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-remove:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        /* FOOTER SUMMARY */
+        .cart-footer {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 800;
+            color: #dc2626;
+        }
+
+        .checkout-btn {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 12px 26px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .checkout-btn:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <div class="d-flex gap-2">
+            <a href="/" class="btn-add-more">
+                <i class="fa-solid fa-plus"></i> Chọn thêm món
+            </a>
+            <a href="/lich-su-don" class="nav-link-btn">
+                <i class="fa-solid fa-clock-rotate-left text-primary"></i> Lịch sử đơn hàng
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container pb-5">
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-cart-shopping"></i>
+            Giỏ Hàng Của Bạn
+        </h1>
+        <span class="badge bg-white text-secondary border px-3 py-2 rounded-3"
+              th:text="${items != null ? #lists.size(items) + ' món trong giỏ' : '0 món trong giỏ'}">
+            0 món trong giỏ
+        </span>
+    </div>
+
+    <div class="panel-card">
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th class="text-start">Món ăn</th>
+                        <th class="text-center" style="width: 140px;">Đơn giá</th>
+                        <th class="text-center" style="width: 160px;">Số lượng</th>
+                        <th class="text-center" style="width: 160px;">Thành tiền</th>
+                        <th class="text-center" style="width: 70px;">Xóa</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="i : ${items}">
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img th:src="@{${i.monAn.hinhAnh}}" alt="Hình món ăn" class="cart-img me-3">
+                                <div>
+                                    <h6 th:text="${i.monAn.tenMon}" class="dish-name">Tên món ăn</h6>
+                                    <span class="dish-tag">
+                                        <i class="fa-solid fa-utensils me-1 text-danger"></i> Thực đơn Cookpad
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td class="text-center fw-semibold text-secondary"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td class="text-center">
+                            <div class="qty-control">
+                                <form th:action="@{/gio-hang/update}" method="post" class="m-0">
+                                    <input type="hidden" name="itemId" th:value="${i.id}">
+                                    <input type="hidden" name="type" value="minus">
+                                    <button class="qty-btn" type="submit" title="Giảm số lượng">−</button>
+                                </form>
+
+                                <span class="qty-val" th:text="${i.soLuong}">1</span>
+
+                                <form th:action="@{/gio-hang/update}" method="post" class="m-0">
+                                    <input type="hidden" name="itemId" th:value="${i.id}">
+                                    <input type="hidden" name="type" value="plus">
+                                    <button class="qty-btn" type="submit" title="Tăng số lượng">+</button>
+                                </form>
+                            </div>
+                        </td>
+
+                        <td class="text-center fw-bold text-primary"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem * i.soLuong, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td class="text-center">
+                            <form th:action="@{/gio-hang/update}" method="post" class="m-0">
+                                <input type="hidden" name="itemId" th:value="${i.id}">
+                                <input type="hidden" name="type" value="delete">
+                                <button type="submit" class="btn-remove" title="Xóa món này">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${items == null or #lists.isEmpty(items)}">
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-basket-shopping fa-2x mb-2 text-secondary d-block"></i>
+                            Giỏ hàng của bạn đang trống. Nhấn <strong>+ Chọn thêm món</strong> để đặt món ngay!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TỔNG TIỀN & THANH TOÁN -->
+        <div class="cart-footer">
+            <div>
+                <span class="total-label">Tổng thanh toán tạm tính:</span>
+                <span class="total-amount"
+                      th:text="${cart != null ? #numbers.formatInteger(cart.tongTien, 0, 'POINT') + ' đ' : '0 đ'}">
+                    0 đ
+                </span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="/" class="nav-link-btn py-2 px-3">
+                    <i class="fa-solid fa-arrow-left"></i> Tiếp tục xem thực đơn
+                </a>
+                <a href="/gio-hang/thanh-toan" class="checkout-btn"
+                   th:if="${items != null and !#lists.isEmpty(items)}">
+                    Tiến hành thanh toán <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

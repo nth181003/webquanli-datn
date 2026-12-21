@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:fragment="admin-head">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+            body {
+                font-family: 'Segoe UI', sans-serif;
+                background: #f4f5f7;
+                margin: 0;
+            }
+            /* SIDEBAR */
+            .sidebar {
+                width: 260px;
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(12px);
+                height: 100vh;
+                border-right: 1px solid rgba(0,0,0,0.05);
+                padding-top: 25px;
+                padding-bottom: 25px;
+                box-shadow: 3px 0 20px rgba(0,0,0,0.08);
+                position: fixed;
+                left: 0;
+                top: 0;
+                overflow-y: auto;
+                z-index: 1000;
+            }
+            .sidebar-logo {
+                font-size: 32px;
+                text-align: center;
+                font-weight: 700;
+                margin-bottom: 30px;
+                color: #b80000;
+                letter-spacing: 1px;
+            }
+            .menu-item {
+                padding: 13px 25px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                font-size: 16px;
+                color: #333;
+                text-decoration: none;
+                transition: 0.25s;
+                border-left: 4px solid transparent;
+            }
+            .menu-item i {
+                font-size: 19px;
+                width: 22px;
+                text-align: center;
+                opacity: 0.8;
+            }
+            .menu-item:hover {
+                background: #ffeeee;
+                border-left: 4px solid #d00000;
+                transform: translateX(4px);
+                color: #d00000;
+            }
+            .menu-active {
+                background: #ffe5e5;
+                border-left: 5px solid #ff0000;
+                color: #cc0000 !important;
+                font-weight: bold;
+            }
+            .menu-active i {
+                color: #cc0000;
+                filter: drop-shadow(0 0 6px #ffadad);
+            }
+            .menu-logout {
+                color: #dc2626;
+                font-weight: 600;
+            }
+            .menu-logout:hover {
+                background: #fef2f2;
+                border-left: 4px solid #dc2626;
+                color: #b91c1c;
+            }
+            .menu-divider {
+                border: none;
+                border-top: 1px solid #e2e8f0;
+                margin: 14px 20px;
+            }
+            /* MAIN CONTENT */
+            .main {
+                margin-left: 260px;
+                padding: 30px;
+                width: calc(100% - 260px);
+                min-height: 100vh;
+            }
+            .title-bar {
+                font-size: 26px;
+                font-weight: bold;
+                padding: 18px;
+                text-align: center;
+                background: linear-gradient(120deg, #b00000, #e63c3c);
+                color: white;
+                border-radius: 18px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                margin-bottom: 25px;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+
+<div th:fragment="admin-sidebar(activeMenu)" class="sidebar">
+    <div class="sidebar-logo">cookpad</div>
+
+    <a th:href="@{/admin/dashboard}" class="menu-item" th:classappend="${activeMenu == 'dashboard'} ? 'menu-active'">
+        <i class="fa-solid fa-house"></i> Trang tổng quan
+    </a>
+
+    <a th:href="@{/admin/monan}" class="menu-item" th:classappend="${activeMenu == 'monan'} ? 'menu-active'">
+        <i class="fa-solid fa-bowl-food"></i> Sản phẩm
+    </a>
+
+    <a th:href="@{/admin/khach-hang}" class="menu-item" th:classappend="${activeMenu == 'khachhang'} ? 'menu-active'">
+        <i class="fa-solid fa-users"></i> Khách hàng
+    </a>
+
+    <a th:href="@{/admin/datban}" class="menu-item" th:classappend="${activeMenu == 'datban'} ? 'menu-active'">
+        <i class="fa-solid fa-chair"></i> Đặt bàn
+    </a>
+
+    <a th:href="@{/admin/ca}" class="menu-item" th:classappend="${activeMenu == 'ca'} ? 'menu-active'">
+        <i class="fa-solid fa-business-time"></i> Ca làm
+    </a>
+    
+    <a th:href="@{/admin/phancong}" class="menu-item" th:classappend="${activeMenu == 'phancong'} ? 'menu-active'">
+        <i class="fa-solid fa-calendar-check"></i> Phân ca
+    </a>
+    
+    <a th:href="@{/admin/nhanvien}" class="menu-item" th:classappend="${activeMenu == 'nhanvien'} ? 'menu-active'">
+        <i class="fa-solid fa-user-tie"></i> Nhân viên
+    </a>
+    
+    <a th:href="@{/admin/donhang}" class="menu-item" th:classappend="${activeMenu == 'donhang'} ? 'menu-active'">
+        <i class="fa-solid fa-cart-shopping"></i> Đơn hàng
+    </a>
+    
+    <a th:href="@{/admin/hoadon}" class="menu-item" th:classappend="${activeMenu == 'hoadon'} ? 'menu-active'">
+        <i class="fa-solid fa-file-invoice"></i> Hóa đơn
+    </a>
+
+    <a th:href="@{/admin/tonkho}" class="menu-item" th:classappend="${activeMenu == 'tonkho'} ? 'menu-active'">
+        <i class="fa-solid fa-warehouse"></i> Tồn kho
+    </a>
+    
+    <a th:href="@{/admin/thongke}" class="menu-item" th:classappend="${activeMenu == 'thongke'} ? 'menu-active'">
+        <i class="fa-solid fa-chart-line"></i> Thống kê
+    </a>
+
+    <hr class="menu-divider">
+
+    <a th:href="@{/dang-xuat}" class="menu-item menu-logout"
+       onclick="return confirm('Bạn có chắc chắn muốn đăng xuất?')">
+        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất
+    </a>
+</div>
+
+</body>
+</html>

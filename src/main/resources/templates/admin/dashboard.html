@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Tổng Quan - Cookpad Admin</title>
+
+    <!-- Nhúng CSS & Sidebar dùng chung đồng bộ 100% với các trang khác -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .date-badge {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            color: #475569;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        /* ===================== KPI CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px 22px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-amber { background: #fffbeb; color: #d97706; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+        .icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            margin-top: 4px;
+            color: #64748b;
+        }
+
+        /* ===================== SECTION CARD ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            color: #b80000;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn i {
+            font-size: 18px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Gọi Sidebar dùng chung và active mục Trang tổng quan -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('dashboard')}"></div>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<div class="main">
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-chart-pie"></i>
+            Trang Tổng Quan Hệ Thống Nhà Hàng
+        </h1>
+        <div class="date-badge">
+            <i class="fa-regular fa-calendar me-1 text-danger"></i>
+            <span id="currentDate">Hệ thống quản trị Cookpad</span>
+        </div>
+    </div>
+
+    <!-- 4 THẺ THỐNG KÊ KPI -->
+    <div class="row g-3">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Tổng khách hàng</span>
+                    <span class="stat-value" th:text="${khachhang != null ? khachhang : 0}">0</span>
+                    <span class="stat-sub">Tài khoản đã đăng ký</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon icon-amber">
+                    <i class="fa-solid fa-bowl-food"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Món ăn phục vụ</span>
+                    <span class="stat-value" th:text="${sanpham != null ? sanpham : 0}">0</span>
+                    <span class="stat-sub">Danh mục thực đơn</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Tổng doanh thu</span>
+                    <span class="stat-value text-success"
+                          th:text="${doanhthu != null ? #numbers.formatDecimal(doanhthu, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
+                    <span class="stat-sub">Từ các hóa đơn đã lập</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Mô-đun AI Tồn Kho</span>
+                    <span class="stat-value" style="font-size: 17px; color: #6d28d9;">Random Forest</span>
+                    <a href="/admin/tonkho" class="stat-sub text-decoration-none text-primary fw-semibold">
+                        Xem dự báo hôm nay &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRUY CẬP NHANH NGHIỆP VỤ -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-bolt text-warning"></i>
+                Truy Cập Nhanh Chức Năng Quản Trị
+            </h2>
+            <span class="badge bg-light text-secondary border">Phím tắt nghiệp vụ</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <a href="/admin/donhang" class="quick-action-btn">
+                    <i class="fa-solid fa-cart-shopping text-danger"></i>
+                    <span>Duyệt đơn hàng mới</span>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <a href="/admin/datban" class="quick-action-btn">
+                    <i class="fa-solid fa-chair text-primary"></i>
+                    <span>Quản lý đặt bàn</span>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <a href="/admin/tonkho" class="quick-action-btn">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #7c3aed;"></i>
+                    <span>Dự đoán kho Random Forest</span>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <a href="/admin/hoadon" class="quick-action-btn">
+                    <i class="fa-solid fa-file-pdf text-success"></i>
+                    <span>Quản lý &amp; In hóa đơn</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit' };
+    document.getElementById('currentDate').textContent = now.toLocaleDateString('vi-VN', options);
+</script>
+
+</body>
+</html>

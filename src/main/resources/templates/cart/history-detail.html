@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Đơn Hàng - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .btn-order-more {
+            background-color: #15803d;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-order-more:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ===================== PAGE HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            color: #dc2626;
+        }
+
+        /* ===================== PANEL CARDS ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            margin-bottom: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===================== INFO GRID ===================== */
+        .info-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 13px 16px;
+            height: 100%;
+        }
+
+        .info-label {
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .pay-badge {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* STATUS BADGES */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+        }
+
+        .st-pending { background-color: #f59e0b; color: #ffffff; }
+        .st-confirmed { background-color: #2563eb; color: #ffffff; }
+        .st-cooking { background-color: #0284c7; color: #ffffff; }
+        .st-success { background-color: #15803d; color: #ffffff; }
+        .st-cancelled { background-color: #dc2626; color: #ffffff; }
+
+        /* ===================== TABLE ===================== */
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .custom-table tfoot td {
+            background-color: #f8fafc;
+            padding: 15px 16px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 15.5px;
+            font-weight: 700;
+        }
+
+        .qty-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-size: 13px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <div class="d-flex gap-2">
+            <a href="/lich-su-don" class="nav-link-btn">
+                <i class="fa-solid fa-clock-rotate-left text-primary"></i> Lịch sử đơn hàng
+            </a>
+            <a href="/" class="btn-order-more">
+                <i class="fa-solid fa-utensils"></i> Đặt thêm món
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container pb-5">
+
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-box-open"></i>
+            Chi Tiết Đơn Hàng <span class="text-danger" th:text="'#' + ${order.id}">#1</span>
+        </h1>
+
+        <a href="/lich-su-don" class="nav-link-btn">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-circle-info text-primary"></i>
+                Thông tin giao nhận &amp; thanh toán
+            </h2>
+
+            <!-- TRẠNG THÁI ĐƠN -->
+            <div>
+                <span class="badge-status st-pending" th:if="${order.status == 'PENDING'}">
+                    <i class="fa-solid fa-hourglass-half"></i> Chờ xác nhận
+                </span>
+                <span class="badge-status st-confirmed" th:if="${order.status == 'CONFIRMED'}">
+                    <i class="fa-solid fa-thumbs-up"></i> Đã xác nhận
+                </span>
+                <span class="badge-status st-cooking" th:if="${order.status == 'COOKING'}">
+                    <i class="fa-solid fa-fire-burner"></i> Đang chuẩn bị món
+                </span>
+                <span class="badge-status st-success" th:if="${order.status == 'PAID'}">
+                    <i class="fa-solid fa-circle-check"></i> Đã thanh toán
+                </span>
+                <span class="badge-status st-success" th:if="${order.status == 'COMPLETED'}">
+                    <i class="fa-solid fa-flag-checkered"></i> Hoàn thành
+                </span>
+                <span class="badge-status st-cancelled" th:if="${order.status == 'CANCELLED'}">
+                    <i class="fa-solid fa-ban"></i> Đã hủy
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-hashtag me-1"></i> Mã đơn hàng</span>
+                    <span class="info-value" th:text="'#' + ${order.id}">#1</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-phone me-1 text-success"></i> Số điện thoại</span>
+                    <span class="info-value" th:text="${order.soDienThoai}">0900000000</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-credit-card me-1 text-primary"></i> Phương thức thanh toán</span>
+                    <span class="pay-badge" th:text="${order.phuongThucThanhToan}">COD</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-regular fa-clock me-1 text-warning"></i> Cập nhật gần nhất</span>
+                    <span class="info-value" style="font-size: 13.5px;" th:text="${order.lastUpdate}">2026-11-23</span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-location-dot me-1 text-danger"></i> Địa chỉ nhận hàng</span>
+                    <span class="info-value" th:text="${order.diaChi}">Địa chỉ giao hàng</span>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-regular fa-note-sticky me-1 text-secondary"></i> Ghi chú đơn hàng</span>
+                    <span class="info-value text-secondary fw-semibold"
+                          th:text="${order.ghiChu != null and order.ghiChu != '' ? order.ghiChu : '—'}">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH MÓN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-bowl-food text-danger"></i>
+                Danh sách món ăn trong đơn (<span th:text="${items != null ? #lists.size(items) : 0}">0</span> món)
+            </h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 65px;">#</th>
+                        <th class="text-start">Tên món ăn</th>
+                        <th style="width: 170px;">Đơn giá</th>
+                        <th style="width: 140px;">Số lượng</th>
+                        <th style="width: 180px;">Thành tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="i, iter : ${items}">
+                        <td class="fw-bold text-muted" th:text="${iter.index + 1}">1</td>
+
+                        <td class="text-start fw-bold text-dark" th:text="${i.monAn.tenMon}">Tên món ăn</td>
+
+                        <td class="text-secondary fw-semibold"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td>
+                            <span class="qty-pill" th:text="'x' + ${i.soLuong}">x1</span>
+                        </td>
+
+                        <td class="fw-bold text-primary"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem * i.soLuong, 0, 'POINT')} + ' đ'">0 đ</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end text-dark">TỔNG THANH TOÁN:</td>
+                        <td class="text-center text-danger fs-5"
+                            th:text="${#numbers.formatInteger(order.tongTien, 0, 'POINT')} + ' đ'">0 đ</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

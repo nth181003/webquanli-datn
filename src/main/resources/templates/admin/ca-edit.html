@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cập Nhật Ca Làm Việc - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .btn-back-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== FORM PANEL ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 28px 32px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-group-text {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px 0 0 10px;
+            color: #64748b;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* ===================== BUTTONS ===================== */
+        .btn-save-shift {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-save-shift:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel-shift {
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel-shift:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'ca' để tô đỏ mục Ca làm -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('ca')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-business-time"></i>
+            Cập Nhật Khung Ca Làm Việc
+        </h1>
+
+        <a href="/admin/ca" class="btn-back-nav">
+            <i class="fa-solid fa-arrow-left"></i> Danh sách ca làm
+        </a>
+    </div>
+
+    <!-- KHUNG FORM SỬA CA LÀM -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-pen-to-square text-danger"></i>
+                Chỉnh sửa thông tin ca làm việc
+            </h2>
+            <span class="badge bg-light text-secondary border"
+                  th:text="${ca.id != null ? 'Mã ca: #' + ca.id : 'Cấu hình giờ chuẩn'}">
+                Mã ca
+            </span>
+        </div>
+
+        <form th:action="@{/admin/ca/update}" method="post" th:object="${ca}">
+
+            <!-- ID ẩn -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- TÊN CA -->
+            <div class="mb-3">
+                <label class="form-label">Tên ca làm việc <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-tag"></i></span>
+                    <input type="text"
+                           class="form-control"
+                           th:field="*{tenCa}"
+                           placeholder="Ví dụ: Ca Sáng, Ca Chiều, Ca Tối..."
+                           required>
+                </div>
+            </div>
+
+            <!-- GIỜ BẮT ĐẦU & GIỜ KẾT THÚC -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Giờ bắt đầu <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock text-success"></i></span>
+                        <input type="time"
+                               class="form-control"
+                               th:field="*{gioBatDau}"
+                               required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Giờ kết thúc <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock text-danger"></i></span>
+                        <input type="time"
+                               class="form-control"
+                               th:field="*{gioKetThuc}"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="row g-3 pt-1">
+                <div class="col-md-6">
+                    <button type="submit" class="btn-save-shift">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <a href="/admin/ca" class="btn-cancel-shift">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khách Hàng - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .role-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+        .icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ===================== PANEL & TABLE ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-box input {
+            padding-left: 34px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            font-size: 13.5px;
+            height: 36px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 13px 14px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #0f172a;
+            text-align: left;
+        }
+
+        .pwd-chip {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* ACTION BUTTONS */
+        .btn-action-edit {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-edit:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .btn-action-delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-delete:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'khachhang' để tô đỏ mục Khách hàng -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('khachhang')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-users"></i>
+            Quản Lý Tài Khoản Khách Hàng
+        </h1>
+
+        <span class="role-pill">
+            <i class="fa-solid fa-user-tag me-1"></i> Nhóm quyền: USER
+        </span>
+    </div>
+
+    <!-- 3 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng khách hàng</span>
+                    <span class="stat-value" th:text="${#lists.size(users)} + ' tài khoản'">0 tài khoản</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-envelope-circle-check"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Đã xác thực Email</span>
+                    <span class="stat-value text-success"
+                          th:text="${#lists.size(users.?[email != null and email != ''])} + ' tài khoản'">0 tài khoản</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-phone-volume"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Có thông tin liên hệ</span>
+                    <span class="stat-value" style="color: #6d28d9;"
+                          th:text="${#lists.size(users.?[phone != null and phone != ''])} + ' khách hàng'">0 khách hàng</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH KHÁCH HÀNG -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-address-book text-danger"></i>
+                Danh sách khách hàng hệ thống
+            </h2>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchUser" class="form-control" placeholder="Tìm username, email, SĐT...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table" id="userTable">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">#</th>
+                        <th class="text-start">Tên đăng nhập</th>
+                        <th>Mật khẩu</th>
+                        <th>Email</th>
+                        <th>Số điện thoại</th>
+                        <th>Ngày tạo</th>
+                        <th style="width: 180px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="u, iter : ${users}">
+                        <td class="text-muted fw-semibold" th:text="${iter.index + 1}">1</td>
+
+                        <td class="user-name">
+                            <i class="fa-regular fa-circle-user text-primary me-1"></i>
+                            <span th:text="${u.username}">username</span>
+                        </td>
+
+                        <td>
+                            <span class="pwd-chip" th:text="${u.password}">******</span>
+                        </td>
+
+                        <td th:text="${u.email}">email@example.com</td>
+
+                        <td th:text="${u.phone}">0900000000</td>
+
+                        <td class="text-muted" th:text="${u.createdAt}">2026-01-01</td>
+
+                        <td>
+                            <a th:href="@{'/admin/khach-hang/edit/' + ${u.id}}" class="btn-action-edit me-1">
+                                <i class="fa-solid fa-pen-to-square"></i> Sửa
+                            </a>
+
+                            <a th:href="@{'/admin/khach-hang/delete/' + ${u.id}}"
+                               class="btn-action-delete"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa tài khoản khách hàng này?')">
+                                <i class="fa-solid fa-trash"></i> Xóa
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            Chưa có tài khoản khách hàng nào trong hệ thống.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('searchUser').addEventListener('keyup', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#userTable tbody tr');
+        rows.forEach(row => {
+            if (row.cells.length > 1) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(keyword) ? '' : 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

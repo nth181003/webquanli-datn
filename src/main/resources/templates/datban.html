@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Bàn Trực Tuyến - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .panel-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 28px 32px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+            max-width: 720px;
+            margin: 0 auto 48px auto;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            color: #dc2626;
+        }
+
+        .form-label {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            color: #0f172a;
+        }
+
+        .form-control:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+        }
+
+        .input-group-text {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px 0 0 10px;
+            color: #64748b;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* SƠ ĐỒ BÀN */
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 576px) {
+            .table-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .table-btn {
+            border: 1.5px solid #bbf7d0;
+            background: #f0fdf4;
+            color: #166534;
+            border-radius: 10px;
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .table-btn:hover:not(:disabled) {
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+
+        .table-btn.selected {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+
+        .table-btn.booked {
+            background: #fef2f2;
+            color: #b91c1c;
+            border-color: #fecaca;
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+
+        .table-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        /* PRE-ORDER DISH BOX */
+        .btn-open-menu {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .btn-open-menu:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .selected-dishes-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .selected-dish-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 9px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .selected-dish-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-book {
+            background-color: #dc2626;
+            color: #ffffff;
+            padding: 11px 22px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+            cursor: pointer;
+        }
+
+        .btn-book:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-history {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-history:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .modal-content {
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <div class="d-flex gap-2">
+            <a th:href="@{/datban/lichsu}" class="nav-link-btn">
+                <i class="fa-solid fa-clock-rotate-left text-primary"></i> Lịch sử đặt bàn
+            </a>
+            <a href="/" class="nav-link-btn">
+                <i class="fa-solid fa-utensils text-danger"></i> Thực đơn
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+    <div class="panel-card">
+        <div class="panel-header">
+            <h1 class="panel-title">
+                <i class="fa-solid fa-chair"></i>
+                Đặt Bàn Tại Nhà Hàng
+            </h1>
+            <span class="badge bg-light text-secondary border">Giữ bàn 2 tiếng / lượt</span>
+        </div>
+
+        <!-- THÔNG BÁO LỖI -->
+        <div th:if="${error}" class="alert alert-danger d-flex align-items-center gap-2 mb-3">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/datban}" method="post" id="datBanForm">
+            <!-- Số bàn đã chọn -->
+            <input type="hidden" name="soBan" id="soBanInput" th:value="${datBan.soBan}">
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Số lượng khách <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-user-group"></i></span>
+                        <input type="number"
+                               name="soNguoi"
+                               class="form-control"
+                               min="1"
+                               placeholder="2"
+                               required
+                               th:value="${datBan.soNguoi}">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Ngày đặt bàn <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-calendar"></i></span>
+                        <input type="date"
+                               name="ngayDat"
+                               id="ngayDatInput"
+                               class="form-control"
+                               required
+                               th:value="${datBan.ngayDat}">
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Giờ đến <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock"></i></span>
+                        <input type="time"
+                               name="gioDat"
+                               id="gioDatInput"
+                               class="form-control"
+                               required
+                               th:value="${datBan.gioDat}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SƠ ĐỒ CHỌN BÀN -->
+            <div class="mb-3 p-3 rounded-3 border bg-light">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <label class="form-label m-0">
+                        <i class="fa-solid fa-table-cells text-danger me-1"></i>
+                        Chọn bàn trống <span class="text-danger">*</span>
+                    </label>
+                    <div class="small text-muted">
+                        <span class="me-2"><span class="legend-dot" style="background:#dcfce7;border:1px solid #22c55e;"></span>Trống</span>
+                        <span class="me-2"><span class="legend-dot" style="background:#2563eb;"></span>Đang chọn</span>
+                        <span><span class="legend-dot" style="background:#fef2f2;border:1px solid #f87171;"></span>Đang sử dụng</span>
+                    </div>
+                </div>
+
+                <div id="tableGridHint" class="small text-muted mb-2">
+                    Vui lòng chọn <strong>Ngày đặt bàn</strong> và <strong>Giờ đến</strong> để kiểm tra bàn trống.
+                </div>
+
+                <div class="table-grid" id="tableGrid"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Thông tin liên hệ &amp; Ghi chú yêu cầu thêm <span class="text-danger">*</span>
+                </label>
+                <textarea name="ghiChu"
+                          class="form-control"
+                          rows="3"
+                          required
+                          placeholder="Vui lòng ghi: Họ tên - SĐT - Email (nếu có). Ví dụ: Nguyễn Văn A - 0912345678 - Bàn gần cửa sổ, có ghế trẻ em..."
+                          th:text="${datBan.ghiChu}"></textarea>
+                <div class="form-text text-muted" style="font-size: 12.5px;">
+                    - Nhà hàng sẽ liên hệ qua số điện thoại bạn cung cấp để xác nhận giữ bàn (mỗi lượt giữ chỗ 2 tiếng).
+                </div>
+            </div>
+
+            <!-- THÊM MÓN ĐẶT TRƯỚC -->
+            <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                <span class="form-label m-0">Đặt trước món ăn (không bắt buộc)</span>
+                <button type="button"
+                        class="btn-open-menu"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalMon">
+                    <i class="fa-solid fa-bowl-food"></i> Chọn món từ thực đơn
+                </button>
+            </div>
+
+            <!-- DANH SÁCH MÓN -->
+            <div class="mt-2" id="monDaChonBox"></div>
+
+            <!-- NÚT HÀNH ĐỘNG -->
+            <div class="row g-3 mt-4 pt-2 border-top">
+                <div class="col-md-7">
+                    <button type="submit" class="btn-book w-100">
+                        <i class="fa-solid fa-check"></i> Xác nhận đặt bàn
+                    </button>
+                </div>
+
+                <div class="col-md-5">
+                    <a th:href="@{/datban/lichsu}" class="btn-history w-100">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử đặt bàn
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- MODAL CHỌN MÓN -->
+<div class="modal fade" id="modalMon" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fa-solid fa-utensils text-danger me-2"></i> Chọn món đặt trước
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-3">
+                <div class="list-group">
+                    <div class="list-group-item py-3" th:each="m : ${dsMon}">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <div class="fw-bold text-dark" th:text="${m.tenMon}">Tên món</div>
+                                <small class="text-danger fw-semibold"
+                                       th:text="${#numbers.formatInteger(m.gia, 0, 'POINT')} + ' đ'">0 đ</small>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="number"
+                                       min="1"
+                                       value="1"
+                                       class="form-control form-control-sm text-center"
+                                       style="width: 72px; height: 34px;"
+                                       th:id="'sl_' + ${m.id}">
+                                <button type="button"
+                                        class="btn btn-danger btn-sm px-3 fw-semibold"
+                                        style="height: 34px; border-radius: 8px;"
+                                        th:attr="data-id=${m.id},data-ten=${m.tenMon}"
+                                        onclick="addMon(this)">
+                                    <i class="fa-solid fa-plus me-1"></i> Thêm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Xong</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+const TONG_SO_BAN = /*[[${tongSoBan}]]*/ 10;
+const ngayDatInput = document.getElementById('ngayDatInput');
+const gioDatInput = document.getElementById('gioDatInput');
+const soBanInput = document.getElementById('soBanInput');
+const tableGrid = document.getElementById('tableGrid');
+const tableGridHint = document.getElementById('tableGridHint');
+
+let banDangBan = [];
+
+function renderTableGrid() {
+    const selected = parseInt(soBanInput.value) || null;
+    let html = '';
+    for (let i = 1; i <= TONG_SO_BAN; i++) {
+        const isBooked = banDangBan.includes(i);
+        const isSelected = !isBooked && selected === i;
+        const cls = isBooked ? 'table-btn booked' : (isSelected ? 'table-btn selected' : 'table-btn');
+        const sub = isBooked ? 'Đang dùng' : (isSelected ? 'Đã chọn' : 'Trống');
+        html += `<button type="button" class="${cls}" ${isBooked ? 'disabled' : `onclick="chonBan(${i})"`}>
+                    Bàn ${i}
+                    <span class="table-sub">${sub}</span>
+                 </button>`;
+    }
+    tableGrid.innerHTML = html;
+}
+
+function chonBan(soBan) {
+    soBanInput.value = soBan;
+    renderTableGrid();
+}
+
+async function capNhatBanTrong() {
+    const ngay = ngayDatInput.value;
+    const gio = gioDatInput.value;
+    if (!ngay || !gio) {
+        banDangBan = [];
+        tableGridHint.innerHTML = 'Vui lòng chọn <strong>Ngày đặt bàn</strong> và <strong>Giờ đến</strong> để kiểm tra bàn trống.';
+        renderTableGrid();
+        return;
+    }
+
+    try {
+        const res = await fetch(`/datban/ban-dang-ban?ngayDat=${encodeURIComponent(ngay)}&gioDat=${encodeURIComponent(gio)}`);
+        if (!res.ok) return;
+        banDangBan = await res.json();
+
+        const conTrong = TONG_SO_BAN - banDangBan.length;
+        tableGridHint.innerHTML = `Khung giờ <strong>${gio}</strong> ngày <strong>${ngay}</strong>: còn <strong class="text-success">${conTrong}/${TONG_SO_BAN} bàn trống</strong>.`;
+
+        const current = parseInt(soBanInput.value);
+        if (current && banDangBan.includes(current)) {
+            soBanInput.value = '';
+        }
+        renderTableGrid();
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+ngayDatInput.addEventListener('change', capNhatBanTrong);
+gioDatInput.addEventListener('change', capNhatBanTrong);
+
+document.getElementById('datBanForm').addEventListener('submit', function (e) {
+    if (!soBanInput.value) {
+        e.preventDefault();
+        alert('Vui lòng chọn một bàn còn trống trên sơ đồ!');
+    }
+});
+
+// Khởi tạo khi mở trang
+renderTableGrid();
+if (ngayDatInput.value && gioDatInput.value) {
+    capNhatBanTrong();
+}
+
+// CHỌN MÓN ĐẶT TRƯỚC
+let monDaChon = [];
+
+function addMon(btn) {
+    const id = parseInt(btn.dataset.id);
+    const ten = btn.dataset.ten;
+    const sl = parseInt(document.getElementById("sl_" + id).value) || 1;
+
+    const item = monDaChon.find(m => m.id === id);
+    if (item) {
+        item.sl += sl;
+    } else {
+        monDaChon.push({id, ten, sl});
+    }
+    renderMon();
+}
+
+function removeMon(id) {
+    monDaChon = monDaChon.filter(m => m.id !== id);
+    renderMon();
+}
+
+function renderMon() {
+    const box = document.getElementById("monDaChonBox");
+    if (monDaChon.length === 0) {
+        box.innerHTML = "";
+        return;
+    }
+
+    let html = `<div class="selected-dishes-box">
+                    <div class="fw-bold text-dark mb-2" style="font-size: 13.5px;">
+                        <i class="fa-solid fa-check-circle text-success me-1"></i> Món ăn đã chọn đặt trước:
+                    </div>`;
+    monDaChon.forEach(m => {
+        html += `<div class="selected-dish-item">
+                    <span class="fw-semibold text-dark">${m.ten}</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">SL: ${m.sl}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeMon(${m.id})" title="Bỏ món">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                 </div>`;
+    });
+    html += `</div>`;
+    box.innerHTML = html;
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

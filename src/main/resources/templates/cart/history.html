@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch Sử Đơn Hàng - Cookpad</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .btn-order-more {
+            background-color: #15803d;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.22);
+            transition: all 0.2s ease;
+        }
+
+        .btn-order-more:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ===================== PAGE HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            color: #dc2626;
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-amber { background: #fffbeb; color: #d97706; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ===================== PANEL & TABLE ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            margin-top: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .order-id {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .order-amount {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        /* STATUS BADGES */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 8px;
+        }
+
+        .st-pending { background-color: #f59e0b; color: #ffffff; }
+        .st-confirmed { background-color: #2563eb; color: #ffffff; }
+        .st-cooking { background-color: #0284c7; color: #ffffff; }
+        .st-success { background-color: #15803d; color: #ffffff; }
+        .st-cancelled { background-color: #dc2626; color: #ffffff; }
+
+        /* ACTION BUTTON */
+        .btn-view-detail {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 6px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-view-detail:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <div class="d-flex gap-2">
+            <a href="/gio-hang" class="nav-link-btn">
+                <i class="fa-solid fa-cart-shopping text-danger"></i> Giỏ hàng
+            </a>
+            <a href="/" class="btn-order-more">
+                <i class="fa-solid fa-utensils"></i> Đặt thêm món
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container pb-5">
+
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Lịch Sử Đơn Hàng Của Bạn
+        </h1>
+
+        <a href="/" class="nav-link-btn">
+            <i class="fa-solid fa-arrow-left"></i> Về trang chủ
+        </a>
+    </div>
+
+    <!-- 3 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng đơn đã đặt</span>
+                    <span class="stat-value" th:text="${orders != null ? #lists.size(orders) + ' đơn hàng' : '0 đơn hàng'}">0 đơn hàng</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-amber">
+                    <i class="fa-solid fa-spinner"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Đang xử lý / Chuẩn bị</span>
+                    <span class="stat-value text-warning"
+                          th:text="${orders != null ? #lists.size(orders.?[status == 'PENDING' or status == 'CONFIRMED' or status == 'COOKING']) + ' đơn' : '0 đơn'}">0 đơn</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Đã hoàn thành / Thanh toán</span>
+                    <span class="stat-value text-success"
+                          th:text="${orders != null ? #lists.size(orders.?[status == 'PAID' or status == 'COMPLETED']) + ' đơn' : '0 đơn'}">0 đơn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG LỊCH SỬ ĐƠN HÀNG -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-receipt text-danger"></i>
+                Danh sách đơn hàng đã giao dịch
+            </h2>
+
+            <select id="statusFilter" class="form-select form-select-sm" style="width: 195px; height: 36px; border-radius: 9px;">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="Chờ xác nhận">Chờ xác nhận</option>
+                <option value="Đã xác nhận">Đã xác nhận</option>
+                <option value="Đang chuẩn bị món">Đang chuẩn bị món</option>
+                <option value="Đã thanh toán">Đã thanh toán</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+                <option value="Đã hủy">Đã hủy</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table" id="historyTable">
+                <thead>
+                    <tr>
+                        <th style="width: 110px;">Mã đơn</th>
+                        <th style="width: 180px;">Tổng thanh toán</th>
+                        <th style="width: 210px;">Thời gian đặt</th>
+                        <th style="width: 200px;">Trạng thái đơn</th>
+                        <th style="width: 160px;">Chi tiết</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="o : ${orders}">
+                        <td class="order-id" th:text="'#' + ${o.id}">#1</td>
+
+                        <td class="order-amount"
+                            th:text="${#numbers.formatInteger(o.tongTien, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td class="text-muted" th:text="${o.lastUpdate}">2026-11-23</td>
+
+                        <!-- TRẠNG THÁI ĐƠN -->
+                        <td class="status-cell">
+                            <span class="badge-status st-pending" th:if="${o.status == 'PENDING'}">
+                                <i class="fa-solid fa-hourglass-half"></i> Chờ xác nhận
+                            </span>
+                            <span class="badge-status st-confirmed" th:if="${o.status == 'CONFIRMED'}">
+                                <i class="fa-solid fa-thumbs-up"></i> Đã xác nhận
+                            </span>
+                            <span class="badge-status st-cooking" th:if="${o.status == 'COOKING'}">
+                                <i class="fa-solid fa-fire-burner"></i> Đang chuẩn bị món
+                            </span>
+                            <span class="badge-status st-success" th:if="${o.status == 'PAID'}">
+                                <i class="fa-solid fa-circle-check"></i> Đã thanh toán
+                            </span>
+                            <span class="badge-status st-success" th:if="${o.status == 'COMPLETED'}">
+                                <i class="fa-solid fa-flag-checkered"></i> Hoàn thành
+                            </span>
+                            <span class="badge-status st-cancelled" th:if="${o.status == 'CANCELLED'}">
+                                <i class="fa-solid fa-ban"></i> Đã hủy
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="btn-view-detail"
+                               th:href="@{'/lich-su-don/' + ${o.id}}">
+                                <i class="fa-solid fa-eye"></i> Xem chi tiết
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${orders == null or #lists.isEmpty(orders)}">
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            Bạn chưa có đơn hàng nào. Nhấn <strong>Đặt thêm món</strong> để khám phá thực đơn!
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('statusFilter').addEventListener('change', function () {
+        const selected = this.value;
+        const rows = document.querySelectorAll('#historyTable tbody tr');
+        rows.forEach(row => {
+            if (row.cells.length > 1) {
+                const statusText = row.querySelector('.status-cell').textContent.trim();
+                row.style.display = (selected === 'ALL' || statusText.includes(selected)) ? '' : 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

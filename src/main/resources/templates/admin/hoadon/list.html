@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Hóa Đơn - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .btn-outline-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+        .icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ===================== PANEL & FILTER ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        .filter-bar .form-control {
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            font-size: 13.5px;
+            height: 38px;
+        }
+
+        .btn-filter {
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            padding: 7px 18px;
+            font-size: 13.5px;
+            font-weight: 600;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-filter:hover {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .btn-reset {
+            background-color: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 7px 16px;
+            font-size: 13.5px;
+            font-weight: 600;
+            height: 38px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        /* ===================== TABLE ===================== */
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 13px 14px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .custom-table tfoot td {
+            background-color: #fffbeb;
+            padding: 14px 16px;
+            border-top: 2px solid #fde68a;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .invoice-amount {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .pay-badge {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* ACTION BUTTONS */
+        .btn-action-view {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-view:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .btn-action-pdf {
+            background-color: #ecfdf5;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-pdf:hover {
+            background-color: #15803d;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+
+        .btn-action-delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-delete:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'hoadon' để tô đỏ mục Hóa đơn -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('hoadon')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-file-invoice"></i>
+            Quản Lý Hóa Đơn &amp; Xuất Chứng Từ PDF
+        </h1>
+
+        <a th:href="@{/admin/thongke}" class="btn-outline-nav">
+            <i class="fa-solid fa-chart-line text-primary"></i> Xem báo cáo thống kê
+        </a>
+    </div>
+
+    <!-- 3 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Số lượng hóa đơn</span>
+                    <span class="stat-value" th:text="${#lists.size(list)} + ' hóa đơn'">0 hóa đơn</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng doanh thu theo bộ lọc</span>
+                    <span class="stat-value text-success" id="topTotalMoney">0 đ</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-file-pdf"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Định dạng chứng từ</span>
+                    <span class="stat-value" style="font-size: 17px; color: #6d28d9;">OpenPDF In Hóa Đơn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KHUNG BỘ LỌC & BẢNG HÓA ĐƠN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-table-list text-danger"></i>
+                Danh sách hóa đơn thanh toán
+            </h2>
+            <span class="badge bg-light text-secondary border">Đã đồng bộ trừ kho nguyên liệu</span>
+        </div>
+
+        <!-- BỘ LỌC NGÀY TẠO -->
+        <div class="filter-bar">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date"
+                           name="fromDate"
+                           class="form-control"
+                           th:value="${param.fromDate}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date"
+                           name="toDate"
+                           class="form-control"
+                           th:value="${param.toDate}">
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn-filter">
+                        <i class="fa-solid fa-filter"></i> Lọc dữ liệu
+                    </button>
+                    <a href="/admin/hoadon" class="btn-reset">
+                        <i class="fa-solid fa-rotate-right"></i> Đặt lại
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 65px;">#</th>
+                        <th class="text-start">Khách hàng</th>
+                        <th style="width: 170px;">Tổng tiền</th>
+                        <th style="width: 150px;">Thanh toán</th>
+                        <th style="width: 190px;">Ngày tạo</th>
+                        <th style="width: 280px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="hd, st : ${list}">
+                        <td class="fw-bold text-muted" th:text="${st.index + 1}">1</td>
+
+                        <td class="text-start fw-semibold text-dark">
+                            <i class="fa-regular fa-user text-primary me-1"></i>
+                            <span th:text="${hd.user.username}">khachhang</span>
+                        </td>
+
+                        <!-- data-money để JS tính tổng -->
+                        <td class="money invoice-amount"
+                            th:data-money="${hd.tongTien}"
+                            th:text="${#numbers.formatInteger(hd.tongTien, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td>
+                            <span class="pay-badge" th:text="${hd.phuongThucTt}">Tiền mặt</span>
+                        </td>
+
+                        <td class="text-muted"
+                            th:text="${#temporals.format(hd.ngayTao, 'yyyy-MM-dd HH:mm:ss')}">2026-11-23 10:30:00</td>
+
+                        <td>
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <a th:href="@{'/admin/hoadon/' + ${hd.id}}"
+                                   class="btn-action-view">
+                                    <i class="fa-solid fa-eye"></i> Chi tiết
+                                </a>
+
+                                <a th:href="@{'/admin/hoadon/pdf/' + ${hd.id}}"
+                                   class="btn-action-pdf"
+                                   target="_blank">
+                                    <i class="fa-solid fa-print"></i> Xuất PDF
+                                </a>
+
+                                <a th:href="@{'/admin/hoadon/delete/' + ${hd.id}}"
+                                   class="btn-action-delete"
+                                   onclick="return confirm('Bạn có chắc muốn xóa hoá đơn này không?')">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Không tìm thấy hóa đơn nào trong khoảng thời gian đã chọn.
+                        </td>
+                    </tr>
+                </tbody>
+
+                <!-- TỔNG TIỀN -->
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="text-end text-dark">TỔNG CỘNG DOANH THU:</td>
+                        <td id="totalMoney" class="text-danger">0 đ</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- JS TÍNH TỔNG TIỀN -->
+<script>
+    let total = 0;
+    document.querySelectorAll('.money').forEach(el => {
+        total += Number(el.dataset.money || 0);
+    });
+
+    const formattedTotal = total.toLocaleString('vi-VN') + ' đ';
+    document.getElementById('totalMoney').innerText = formattedTotal;
+    document.getElementById('topTotalMoney').innerText = formattedTotal;
+</script>
+
+</body>
+</html>

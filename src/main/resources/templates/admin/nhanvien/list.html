@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Nhân Viên - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-outline-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .btn-add-emp {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-emp:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-green { background: #ecfdf5; color: #059669; }
+        .icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ===================== PANEL & TABLE ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-box input {
+            padding-left: 34px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            font-size: 13.5px;
+            height: 36px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 13px 14px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .emp-username {
+            font-weight: 600;
+            color: #2563eb;
+        }
+
+        .emp-fullname {
+            font-weight: 600;
+            color: #0f172a;
+            text-align: left;
+        }
+
+        /* ACTION BUTTONS */
+        .btn-action-edit {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-edit:hover {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .btn-action-delete {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-delete:hover {
+            background-color: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'nhanvien' để tô đỏ mục Nhân viên -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('nhanvien')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-user-tie"></i>
+            Quản Lý Đội Ngũ Nhân Viên
+        </h1>
+
+        <div class="header-actions">
+            <a th:href="@{/admin/phancong}" class="btn-outline-nav">
+                <i class="fa-solid fa-calendar-check text-primary"></i> Phân ca làm việc
+            </a>
+            <a th:href="@{/admin/nhanvien/add}" class="btn-add-emp">
+                <i class="fa-solid fa-plus"></i> Thêm nhân viên
+            </a>
+        </div>
+    </div>
+
+    <!-- 3 THẺ THỐNG KÊ NHANH -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-users-gear"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng nhân sự</span>
+                    <span class="stat-value" th:text="${#lists.size(list)} + ' nhân viên'">0 nhân viên</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-id-badge"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Nhóm phân quyền</span>
+                    <span class="stat-value text-success" style="font-size: 17px;">EMPLOYEE</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Trạng thái nghiệp vụ</span>
+                    <span class="stat-value" style="font-size: 17px; color: #6d28d9;">Chấm công &amp; Duyệt đơn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BẢNG DANH SÁCH NHÂN VIÊN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-address-card text-danger"></i>
+                Danh sách nhân viên nhà hàng
+            </h2>
+
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchEmp" class="form-control" placeholder="Tìm họ tên, username, SĐT...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table" id="empTable">
+                <thead>
+                    <tr>
+                        <th style="width: 65px;">#</th>
+                        <th style="width: 170px;">Tên đăng nhập</th>
+                        <th class="text-start">Họ và tên</th>
+                        <th>Email</th>
+                        <th style="width: 150px;">Số điện thoại</th>
+                        <th style="width: 185px;">Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="nv, iterStat : ${list}">
+                        <td class="text-muted fw-semibold" th:text="${iterStat.index + 1}">1</td>
+
+                        <td class="emp-username" th:text="${nv.username}">nhanvien01</td>
+
+                        <td class="emp-fullname">
+                            <i class="fa-solid fa-user-tie text-secondary me-1"></i>
+                            <span th:text="${nv.fullName}">Nguyễn Văn A</span>
+                        </td>
+
+                        <td th:text="${nv.email}">nv@cookpad.vn</td>
+
+                        <td th:text="${nv.phone}">0900000000</td>
+
+                        <td>
+                            <a th:href="@{'/admin/nhanvien/edit/' + ${nv.id}}"
+                               class="btn-action-edit me-1">
+                                <i class="fa-solid fa-pen-to-square"></i> Sửa
+                            </a>
+
+                            <a th:href="@{'/admin/nhanvien/delete/' + ${nv.id}}"
+                               class="btn-action-delete"
+                               onclick="return confirm('Bạn có chắc muốn xóa nhân viên này?')">
+                                <i class="fa-solid fa-trash"></i> Xóa
+                            </a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(list)}">
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Chưa có tài khoản nhân viên nào. Nhấn <strong>+ Thêm nhân viên</strong> để tạo mới.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('searchEmp').addEventListener('keyup', function () {
+        const keyword = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#empTable tbody tr');
+        rows.forEach(row => {
+            if (row.cells.length > 1) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(keyword) ? '' : 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Đơn Hàng - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-back-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .btn-confirm-nav {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .btn-confirm-nav:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ===================== PANEL CARDS ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===================== INFO GRID ===================== */
+        .info-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 11px;
+            padding: 14px 16px;
+            height: 100%;
+        }
+
+        .info-label {
+            font-size: 12.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* STATUS BADGES */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .paid { background-color: #15803d; color: #ffffff; }
+        .pending { background-color: #f59e0b; color: #ffffff; }
+        .cancel { background-color: #dc2626; color: #ffffff; }
+
+        /* ===================== TABLE ===================== */
+        .custom-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .custom-table thead th {
+            background-color: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .custom-table tbody td {
+            padding: 13px 16px;
+            font-size: 14px;
+            color: #1e293b;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .custom-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .custom-table tfoot td {
+            background-color: #f8fafc;
+            padding: 14px 16px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .qty-pill {
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-size: 13px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'donhang' để tô đỏ mục Đơn hàng -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('donhang')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-receipt"></i>
+            Chi Tiết Đơn Hàng <span class="text-danger" th:text="'#' + ${order.id}">#1</span>
+        </h1>
+
+        <div class="header-actions">
+            <a href="/admin/donhang" class="btn-back-nav">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+            </a>
+            <a th:href="@{'/admin/donhang/confirm/' + ${order.id}}"
+               class="btn-confirm-nav"
+               onclick="return confirm('Xác nhận đơn hàng này và chuyển sang lập hóa đơn?')">
+                <i class="fa-solid fa-check"></i> Duyệt &amp; Lập hóa đơn
+            </a>
+        </div>
+    </div>
+
+    <!-- THÔNG TIN ĐƠN HÀNG -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-circle-info text-primary"></i>
+                Thông tin tổng quan đơn hàng
+            </h2>
+
+            <div>
+                <span th:class="${order.status == 'PAID' ?
+                                    'status-badge paid' :
+                                    (order.status == 'PENDING' ?
+                                        'status-badge pending' :
+                                        'status-badge cancel')}">
+                    <i class="fa-solid fa-circle-dot"></i>
+                    [[${order.status}]]
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-hashtag me-1"></i> ID đơn hàng</span>
+                    <span class="info-value" th:text="'#' + ${order.id}">#1</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-user me-1 text-primary"></i> Khách hàng</span>
+                    <span class="info-value" th:text="${order.user.username}">khachhang</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-solid fa-sack-dollar me-1 text-danger"></i> Tổng giá trị đơn</span>
+                    <span class="info-value text-danger"
+                          th:text="${#numbers.formatInteger(order.tongTien, 0, 'POINT')} + ' đ'">0 đ</span>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="info-item">
+                    <span class="info-label"><i class="fa-regular fa-clock me-1 text-warning"></i> Ngày cập nhật</span>
+                    <span class="info-value" style="font-size: 14px;" th:text="${order.lastUpdate}">2026-11-23</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH MÓN ĂN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-bowl-food text-danger"></i>
+                Danh sách món ăn đã đặt (<span th:text="${order.items != null ? #lists.size(order.items) : 0}">0</span> món)
+            </h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th style="width: 65px;">#</th>
+                        <th class="text-start">Tên món ăn</th>
+                        <th style="width: 170px;">Đơn giá</th>
+                        <th style="width: 140px;">Số lượng</th>
+                        <th style="width: 180px;">Thành tiền</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="i, iter : ${order.items}">
+                        <td class="fw-bold text-muted" th:text="${iter.index + 1}">1</td>
+
+                        <td class="text-start fw-bold text-dark" th:text="${i.monAn.tenMon}">Tên món</td>
+
+                        <td class="text-secondary fw-semibold"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem, 0, 'POINT')} + ' đ'">0 đ</td>
+
+                        <td>
+                            <span class="qty-pill" th:text="'x' + ${i.soLuong}">x1</span>
+                        </td>
+
+                        <td class="fw-bold text-primary"
+                            th:text="${#numbers.formatInteger(i.giaTaiThoiDiem * i.soLuong, 0, 'POINT')} + ' đ'">0 đ</td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end text-dark">TỔNG THANH TOÁN:</td>
+                        <td class="text-center text-danger fs-5"
+                            th:text="${#numbers.formatInteger(order.tongTien, 0, 'POINT')} + ' đ'">0 đ</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

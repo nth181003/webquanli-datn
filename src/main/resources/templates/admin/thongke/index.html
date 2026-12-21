@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Thống Kê Doanh Thu - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-outline-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== STAT CARDS ===================== */
+        .stat-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 22px 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .icon-green { background: #ecfdf5; color: #059669; }
+        .icon-blue { background: #eff6ff; color: #2563eb; }
+        .icon-purple { background: #f5f3ff; color: #7c3aed; }
+
+        .stat-label {
+            font-size: 13.5px;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            display: block;
+        }
+
+        .stat-sub {
+            font-size: 12.5px;
+            color: #64748b;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* ===================== PANEL CARD ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-top: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            height: 100%;
+        }
+
+        .summary-item h6 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-item p {
+            font-size: 13.5px;
+            color: #475569;
+            margin: 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'thongke' để tô đỏ mục Thống kê -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('thongke')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-chart-line"></i>
+            Thống Kê Doanh Thu &amp; Hiệu Quả Vận Hành
+        </h1>
+
+        <div class="header-actions">
+            <a th:href="@{/admin/hoadon}" class="btn-outline-nav">
+                <i class="fa-solid fa-file-invoice text-primary"></i> Chi tiết hóa đơn
+            </a>
+            <a th:href="@{/admin/tonkho}" class="btn-outline-nav">
+                <i class="fa-solid fa-robot" style="color: #7c3aed;"></i> Phân tích kho AI
+            </a>
+        </div>
+    </div>
+
+    <!-- 3 THẺ KPI DOANH THU -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Tổng doanh thu ghi nhận</span>
+                    <span class="stat-value text-success"
+                          id="revenueVal"
+                          th:data-revenue="${doanhthu != null ? doanhthu : 0}"
+                          th:text="${doanhthu != null ? #numbers.formatInteger(doanhthu, 0, 'POINT') + ' đ' : '0 đ'}">0 đ</span>
+                    <span class="stat-sub">Tổng hợp từ các hóa đơn đã thanh toán</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Số đơn đã thanh toán</span>
+                    <span class="stat-value text-primary"
+                          id="orderCountVal"
+                          th:data-count="${sodon != null ? sodon : 0}"
+                          th:text="${sodon != null ? sodon + ' đơn' : '0 đơn'}">0 đơn</span>
+                    <span class="stat-sub">Đã hoàn tất lập hóa đơn &amp; trừ kho</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="fa-solid fa-chart-simple"></i>
+                </div>
+                <div>
+                    <span class="stat-label">Giá trị trung bình / đơn</span>
+                    <span class="stat-value" style="color: #6d28d9;" id="avgOrderVal">0 đ</span>
+                    <span class="stat-sub">Doanh thu bình quân trên mỗi hóa đơn</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TỔNG HỢP DỮ LIỆU VẬN HÀNH -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-circle-info text-danger"></i>
+                Tổng hợp trạng thái đồng bộ dữ liệu hệ thống
+            </h2>
+            <span class="badge bg-light text-secondary border">Dữ liệu thời gian thực</span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="summary-item">
+                    <h6><i class="fa-solid fa-file-invoice-dollar text-success"></i> Đối soát hóa đơn</h6>
+                    <p>Toàn bộ các đơn hàng đã thanh toán đều được lưu vết hóa đơn chính thức và hỗ trợ xuất chứng từ định dạng PDF.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-item">
+                    <h6><i class="fa-solid fa-boxes-stacked text-primary"></i> Khấu trừ nguyên liệu tự động</h6>
+                    <p>Mỗi hóa đơn phát sinh sẽ tự động khấu trừ lượng nguyên liệu tương ứng theo công thức định lượng từng món ăn.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="summary-item">
+                    <h6><i class="fa-solid fa-wand-magic-sparkles" style="color: #7c3aed;"></i> Dữ liệu huấn luyện AI</h6>
+                    <p>Lịch sử xuất kho từ hoạt động bán hàng là nguồn dữ liệu đầu vào giúp mô hình Random Forest dự báo nhu cầu ngày kế tiếp.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const revEl = document.getElementById('revenueVal');
+    const countEl = document.getElementById('orderCountVal');
+    const avgEl = document.getElementById('avgOrderVal');
+
+    const revenue = Number(revEl.dataset.revenue || 0);
+    const count = Number(countEl.dataset.count || 0);
+    const avg = count > 0 ? Math.round(revenue / count) : 0;
+
+    avgEl.innerText = avg.toLocaleString('vi-VN') + ' đ';
+</script>
+
+</body>
+</html>

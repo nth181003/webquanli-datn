@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Tin Đặt Bàn - Cookpad Admin</title>
+
+    <!-- 1. Nhúng CSS dùng chung từ sidebar.html -->
+    <th:block th:replace="~{fragments/sidebar :: admin-head}"></th:block>
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #1e293b;
+        }
+
+        .main {
+            padding: 28px 32px;
+        }
+
+        /* ===================== HEADER ===================== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .page-title i {
+            font-size: 24px;
+            color: #dc2626;
+        }
+
+        .btn-back-nav {
+            background-color: #ffffff;
+            color: #334155;
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-nav:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== FORM PANEL ===================== */
+        .panel-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 28px 32px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 14px;
+            font-size: 14.5px;
+            color: #0f172a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .input-group-text {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px 0 0 10px;
+            color: #64748b;
+        }
+
+        .input-group .form-control {
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* ===================== BUTTONS ===================== */
+        .btn-save-booking {
+            background-color: #15803d;
+            color: #ffffff;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-save-booking:hover {
+            background-color: #166534;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel-booking {
+            background-color: #f8fafc;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 11px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel-booking:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 2. Gọi Sidebar và truyền 'datban' để tô đỏ mục Đặt bàn -->
+<div th:replace="~{fragments/sidebar :: admin-sidebar('datban')}"></div>
+
+<!-- 3. Bọc toàn bộ nội dung trong class="main" -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-chair"></i>
+            <span th:text="${datban.id == null ? 'Thêm Phiếu Đặt Bàn Mới' : 'Cập Nhật Thông Tin Đặt Bàn'}">
+                Thông Tin Đặt Bàn
+            </span>
+        </h1>
+
+        <a th:href="@{/admin/datban}" class="btn-back-nav">
+            <i class="fa-solid fa-arrow-left"></i> Danh sách đặt bàn
+        </a>
+    </div>
+
+    <!-- KHUNG FORM ĐẶT BÀN -->
+    <div class="panel-card">
+        <div class="panel-header">
+            <h2 class="panel-title">
+                <i class="fa-solid fa-calendar-plus text-danger"></i>
+                Biểu mẫu thông tin đặt bàn
+            </h2>
+            <span class="badge bg-light text-secondary border"
+                  th:text="${datban.id != null ? 'Mã đặt bàn: #' + datban.id : 'Tạo phiếu mới'}">
+                Đặt bàn trực tuyến
+            </span>
+        </div>
+
+        <form th:action="@{${datban.id == null ? '/admin/datban/add' : '/admin/datban/edit'}}"
+              th:object="${datban}" method="post">
+
+            <input type="hidden" th:field="*{id}">
+
+            <!-- USER ID & SỐ NGƯỜI -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Mã khách hàng (User ID) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                        <input type="number"
+                               th:field="*{userId}"
+                               class="form-control"
+                               min="1"
+                               placeholder="Nhập ID khách hàng..."
+                               required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Số lượng khách <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-user-group"></i></span>
+                        <input type="number"
+                               th:field="*{soNguoi}"
+                               class="form-control"
+                               min="1"
+                               placeholder="Ví dụ: 4"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NGÀY ĐẶT & GIỜ ĐẶT -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Ngày đặt bàn <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-calendar"></i></span>
+                        <input type="date"
+                               th:field="*{ngayDat}"
+                               class="form-control"
+                               required>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Giờ đến dự kiến <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-regular fa-clock"></i></span>
+                        <input type="time"
+                               th:field="*{gioDat}"
+                               class="form-control"
+                               required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRẠNG THÁI -->
+            <div class="mb-3">
+                <label class="form-label">Trạng thái xử lý</label>
+                <select th:field="*{trangThai}" class="form-select">
+                    <option value="CHO_XAC_NHAN">Chờ xác nhận</option>
+                    <option value="DA_XAC_NHAN">Đã xác nhận</option>
+                    <option value="DA_HUY">Đã hủy</option>
+                </select>
+            </div>
+
+            <!-- GHI CHÚ -->
+            <div class="mb-4">
+                <label class="form-label">Ghi chú yêu cầu thêm</label>
+                <textarea th:field="*{ghiChu}"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Ví dụ: Bàn gần cửa sổ, ghế trẻ em, tổ chức sinh nhật..."></textarea>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="row g-3 pt-1">
+                <div class="col-md-6">
+                    <button type="submit" class="btn-save-booking">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu thông tin đặt bàn
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <a th:href="@{/admin/datban}" class="btn-cancel-booking">
+                        <i class="fa-solid fa-xmark"></i> Hủy bỏ
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>

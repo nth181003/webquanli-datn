@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mon.tenMon} + ' - Cookpad'">Chi tiết món ăn</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* ===================== TOP NAVBAR ===================== */
+        .top-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            margin-bottom: 28px;
+        }
+
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #b80000;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link-btn {
+            background-color: #ffffff;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        /* ===================== DETAIL CARD ===================== */
+        .detail-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            padding: 28px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .detail-img-wrap {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 380px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .dish-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 12px;
+        }
+
+        .price-box {
+            display: inline-block;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            font-size: 24px;
+            font-weight: 800;
+            padding: 8px 18px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .status-pill-available {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .status-pill-out {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .desc-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+
+        .desc-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 6px;
+        }
+
+        .desc-text {
+            font-size: 15px;
+            color: #334155;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .btn-order {
+            background-color: #dc2626;
+            color: #ffffff;
+            padding: 12px 26px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-order:hover {
+            background-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .btn-disabled-order {
+            background-color: #e2e8f0;
+            color: #64748b;
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP NAVBAR -->
+<div class="top-navbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a href="/" class="brand-logo">cookpad</a>
+
+        <div class="d-flex gap-2">
+            <a href="/gio-hang" class="nav-link-btn">
+                <i class="fa-solid fa-cart-shopping text-danger"></i> Giỏ hàng
+            </a>
+            <a href="/" class="nav-link-btn">
+                <i class="fa-solid fa-arrow-left"></i> Quay lại thực đơn
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container pb-5">
+    <div class="detail-card">
+        <div class="row g-4 align-items-center">
+
+            <!-- Hình món -->
+            <div class="col-lg-6">
+                <div class="detail-img-wrap">
+                    <img th:src="${mon.hinhAnh}" alt="Hình ảnh món ăn" class="detail-img">
+                </div>
+            </div>
+
+            <!-- Thông tin món -->
+            <div class="col-lg-6">
+                <!-- Trạng thái phục vụ -->
+                <div th:if="${mon.trangThai == true}">
+                    <span class="status-pill-available">
+                        <i class="fa-solid fa-circle-check"></i> Đang phục vụ
+                    </span>
+                </div>
+
+                <div th:if="${mon.trangThai == false}">
+                    <span class="status-pill-out">
+                        <i class="fa-solid fa-ban"></i> HẾT MÓN
+                    </span>
+                </div>
+
+                <h1 th:text="${mon.tenMon}" class="dish-title">Tên món ăn</h1>
+
+                <!-- Giá món (khi ĐANG BÁN) -->
+                <div th:if="${mon.trangThai == true}">
+                    <div class="price-box"
+                         th:text="${#numbers.formatInteger(mon.gia, 0, 'POINT')} + ' đ'">0 đ</div>
+                </div>
+
+                <!-- Mô tả -->
+                <div class="desc-box">
+                    <div class="desc-label">
+                        <i class="fa-solid fa-circle-info me-1 text-primary"></i> Mô tả món ăn
+                    </div>
+                    <p class="desc-text"
+                       th:text="${mon.moTa != null and mon.moTa != '' ? mon.moTa : 'Món ăn được chế biến tươi ngon mỗi ngày tại nhà hàng Cookpad.'}">
+                        Mô tả món ăn.
+                    </p>
+                </div>
+
+                <!-- NÚT THÊM GIỎ HÀNG (chỉ hiện khi Đang bán) -->
+                <div class="d-flex flex-wrap gap-2">
+                    <div th:if="${mon.trangThai == true}">
+                        <form th:action="@{/gio-hang/add}" method="post" class="m-0">
+                            <input type="hidden" name="id" th:value="${mon.id}">
+                            <button class="btn-order" type="submit">
+                                <i class="fa-solid fa-cart-plus"></i>
+                                Thêm vào giỏ hàng
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- NÚT NGỪNG BÁN (Hết món) -->
+                    <div th:if="${mon.trangThai == false}">
+                        <button class="btn-disabled-order" type="button" disabled>
+                            <i class="fa-solid fa-ban"></i>
+                            Tạm ngừng phục vụ
+                        </button>
+                    </div>
+
+                    <a href="/" class="nav-link-btn px-3">
+                        <i class="fa-solid fa-utensils"></i> Xem món khác
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
